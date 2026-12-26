@@ -36,8 +36,7 @@ local function flows(g, moved)
     return row == g.to
 end
 
-local function circuit(g, cfg)
-    local n, places, count = setting(cfg.blocks, 3, 10), setting(cfg.positions, 2, 5), setting(cfg.lines, 1, 4)
+local function board(g, n, places, count)
     local right, rows = {}, {}
     for i = 1, n do right[i] = math.random(0, places - 1) end
     -- The row on which the line crosses from one block to the next has to be on both of them.
@@ -57,10 +56,13 @@ local function circuit(g, cfg)
         for k = 1, count - 1 do lines[k + 1] = { ins[k], outs[k] } end
         g.blocks[i] = shuffle(lines)
     end
-    repeat -- like the game: no block starts where it belongs
-        g.start = {}
-        for i = 1, n do g.start[i] = (right[i] + math.random(1, places - 1)) % places end
-    until not flows(g, g.start)
+    g.start = {} -- like the game: no block starts where it belongs
+    for i = 1, n do g.start[i] = (right[i] + math.random(1, places - 1)) % places end
+end
+-- A whole new board when the current already runs: with two positions there is only one way to start.
+local function circuit(g, cfg)
+    local n, places, count = setting(cfg.blocks, 3, 10), setting(cfg.positions, 2, 5), setting(cfg.lines, 1, 4)
+    repeat board(g, n, places, count) until not flows(g, g.start)
 end
 
 ---------------------------------------------------------------- the password
@@ -69,7 +71,6 @@ local function letters(word)
     for _, c in utf8.codes(word) do list[#list + 1] = utf8.char(c) end
     return list
 end
-local byLength = {}
 local function words(lang)
     local list = {}
     for _, word in ipairs(Words[lang] or {}) do
@@ -82,7 +83,7 @@ local function words(lang)
     return list
 end
 local ENGLISH = words('en')
-byLength = words(GetConvar('rsg_locale', 'en'))
+local byLength = words(GetConvar('rsg_locale', 'en'))
 
 local function password(g, cfg)
     local n = setting(cfg.length, 3, 12)

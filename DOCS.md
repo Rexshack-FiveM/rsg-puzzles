@@ -60,5 +60,8 @@ None.
 ## Discord log
 None. It logs nothing, because solving a puzzle changes nothing by itself.
 
+## 1.0.1: fixes
+`positions = 2` for the circuit board could freeze the server, because a board can start in only one way then. Such a board is now made again.
+
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store
